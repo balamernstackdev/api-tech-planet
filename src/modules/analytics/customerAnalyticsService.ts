@@ -10,11 +10,11 @@ export class CustomerAnalyticsService extends AnalyticsService {
     const orders = await prisma.order.findMany({
       where: {
         createdAt: dateFilter,
-        status: { notIn: ['CANCELLED'] }
+        orderStatus: { notIn: ['CANCELLED'] }
       },
       select: {
         userId: true,
-        totalAmount: true,
+        grandTotal: true,
         createdAt: true
       }
     });
@@ -24,7 +24,7 @@ export class CustomerAnalyticsService extends AnalyticsService {
     orders.forEach(o => {
       const current = userMap.get(o.userId) || { orders: 0, revenue: new Prisma.Decimal(0), lastOrder: o.createdAt };
       current.orders += 1;
-      current.revenue = current.revenue.plus(o.totalAmount);
+      current.revenue = current.revenue.plus(o.grandTotal);
       if (o.createdAt > current.lastOrder) {
         current.lastOrder = o.createdAt;
       }
@@ -57,7 +57,7 @@ export class CustomerAnalyticsService extends AnalyticsService {
   static async getCohortAnalysis() {
     // simplified cohort based on signup month
     const users = await prisma.user.findMany({
-      where: { role: 'CUSTOMER' },
+      where: { role: { name: 'CUSTOMER' } },
       select: { id: true, createdAt: true }
     });
 
@@ -73,18 +73,12 @@ export class CustomerAnalyticsService extends AnalyticsService {
     });
 
     const orders = await prisma.order.findMany({
-      where: { status: { notIn: ['CANCELLED'] } },
+      where: { orderStatus: { notIn: ['CANCELLED'] } },
       select: { userId: true, createdAt: true }
     });
 
     const results = Array.from(cohorts.entries()).map(([month, data]) => {
       const month0Str = month;
-      
-      const retention = {
-        m0: 100,
-        m1: 0,
-        m2: 0,
-      };
 
       const m1Users = new Set();
       const m2Users = new Set();

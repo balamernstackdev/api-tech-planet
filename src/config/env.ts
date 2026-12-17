@@ -14,6 +14,7 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   FRONTEND_URL: z.string().url('FRONTEND_URL must be a valid URL'),
+  BACKEND_URL: z.string().url().optional(),
   BCRYPT_SALT_ROUNDS: z.string().default('12').transform(Number),
 });
 

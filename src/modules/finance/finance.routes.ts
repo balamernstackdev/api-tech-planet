@@ -25,7 +25,7 @@ router.post('/accounts', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), asyn
 
 router.patch('/accounts/:id', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
-    const account = await AccountService.updateAccount(req.params.id, req.body);
+    const account = await AccountService.updateAccount(String(req.params.id), req.body);
     res.json({ success: true, data: account });
   } catch (e) { next(e); }
 });
@@ -49,7 +49,7 @@ router.post('/journal-entries', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'
 });
 
 // --- REPORTS / LEDGER ---
-router.get('/reports/trial-balance', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+router.get('/reports/trial-balance', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (_req, res, next) => {
   try {
     const tb = await LedgerService.getTrialBalance();
     res.json({ success: true, data: tb });
@@ -67,7 +67,7 @@ router.get('/reports/profit-loss', requireAuth, requireRoles('SUPER_ADMIN', 'ADM
 });
 
 // --- PERIODS ---
-router.get('/periods', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+router.get('/periods', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (_req, res, next) => {
   try {
     const periods = await FinancialPeriodService.getPeriods();
     res.json({ success: true, data: periods });

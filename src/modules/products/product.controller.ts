@@ -140,14 +140,14 @@ export class ProductController {
     } catch (error) { next(error); }
   };
 
-  public getKPIs = async (req: Request, res: Response, next: NextFunction) => {
+  public getKPIs = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const kpis = await this.service.getKPIs();
       res.json({ success: true, data: kpis });
     } catch (error) { next(error); }
   };
 
-  public importProducts = async (req: Request, res: Response, next: NextFunction) => {
+  public importProducts = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       // Stub for import functionality
       res.json({ success: true, message: 'Products imported successfully' });
@@ -156,12 +156,12 @@ export class ProductController {
 
   public generateImage = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const productImage = await this.imageService.generateAndSaveProductImage(req.params.id);
+      const productImage = await this.imageService.generateAndSaveProductImage(String(req.params.id));
       res.json({ success: true, message: 'Image generated successfully', data: productImage });
     } catch (error) { next(error); }
   };
 
-  public bulkGenerateImages = async (req: Request, res: Response, next: NextFunction) => {
+  public bulkGenerateImages = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       // Note: this should be run in a background job for a real production app to avoid timeout
       const result = await this.imageService.bulkGenerateMissingImages();

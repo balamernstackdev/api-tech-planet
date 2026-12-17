@@ -9,7 +9,7 @@ import { InventoryAnalyticsService } from './inventoryAnalyticsService';
 const router = Router();
 
 // Middleware to parse dates
-const parseDates = (req: any, res: any, next: any) => {
+const parseDates = (req: any, _res: any, next: any) => {
   const { startDate, endDate } = req.query;
   // Default to Last 30 Days if not provided
   const end = endDate ? new Date(endDate as string) : new Date();
@@ -57,7 +57,7 @@ router.get('/customers', async (req: any, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.get('/inventory', async (req: any, res, next) => {
+router.get('/inventory', async (_req: any, res, next) => {
   try {
     const data = await InventoryAnalyticsService.getInventoryMetrics();
     res.json({ success: true, data });

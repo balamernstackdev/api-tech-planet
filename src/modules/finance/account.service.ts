@@ -31,7 +31,7 @@ export class AccountService {
 
   static async createAccount(data: { code: string; name: string; type: string; description?: string }) {
     const existing = await prisma.account.findUnique({ where: { code: data.code } });
-    if (existing) throw new AppError(400, 'Account code already exists');
+    if (existing) throw new AppError('Account code already exists', 400);
     
     return await prisma.account.create({ data });
   }

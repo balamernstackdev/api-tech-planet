@@ -10,11 +10,11 @@ export class SalesAnalyticsService extends AnalyticsService {
     const orders = await prisma.order.findMany({
       where: {
         createdAt: dateFilter,
-        status: { notIn: ['CANCELLED', 'RETURNED'] }
+        orderStatus: { notIn: ['CANCELLED', 'RETURNED'] }
       },
       select: {
         id: true,
-        totalAmount: true,
+        grandTotal: true,
         createdAt: true
       },
       orderBy: { createdAt: 'asc' }
@@ -37,7 +37,7 @@ export class SalesAnalyticsService extends AnalyticsService {
       }
 
       const current = trendMap.get(key) || { revenue: new Prisma.Decimal(0), orders: 0 };
-      current.revenue = current.revenue.plus(order.totalAmount);
+      current.revenue = current.revenue.plus(order.grandTotal);
       current.orders += 1;
       trendMap.set(key, current);
     });
@@ -54,7 +54,7 @@ export class SalesAnalyticsService extends AnalyticsService {
       where: {
         order: {
           createdAt: this.getDateFilter(startDate, endDate),
-          status: { notIn: ['CANCELLED', 'RETURNED'] }
+          orderStatus: { notIn: ['CANCELLED', 'RETURNED'] }
         }
       },
       include: {

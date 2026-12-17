@@ -26,14 +26,14 @@ router.post('/rates', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (
 
 router.put('/rates/:id', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
-    const rate = await TaxService.updateTaxRate(req.params.id, req.body);
+    const rate = await TaxService.updateTaxRate(String(req.params.id), req.body);
     res.json({ success: true, data: rate });
   } catch (e) { next(e); }
 });
 
 router.delete('/rates/:id', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
-    const rate = await TaxService.deactivateTaxRate(req.params.id);
+    const rate = await TaxService.deactivateTaxRate(String(req.params.id));
     res.json({ success: true, data: rate });
   } catch (e) { next(e); }
 });
@@ -55,7 +55,7 @@ router.post('/hsn', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (re
 
 router.put('/hsn/:id', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
-    const code = await TaxService.updateHsnSacCode(req.params.id, req.body);
+    const code = await TaxService.updateHsnSacCode(String(req.params.id), req.body);
     res.json({ success: true, data: code });
   } catch (e) { next(e); }
 });
@@ -70,14 +70,14 @@ router.get('/invoices', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN', 'STAFF
 
 router.get('/invoices/:id', requireAuth, async (req, res, next) => {
   try {
-    const invoice = await InvoiceService.getInvoiceById(req.params.id);
+    const invoice = await InvoiceService.getInvoiceById(String(req.params.id));
     // basic access control (customer vs admin) could be checked here
     res.json({ success: true, data: invoice });
   } catch (e) { next(e); }
 });
 
 // --- CREDIT NOTES ---
-router.get('/credit-notes', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN', 'MANAGER'), async (req, res, next) => {
+router.get('/credit-notes', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN', 'MANAGER'), async (_req, res, next) => {
   try {
     const notes = await CreditNoteService.getCreditNotes();
     res.json({ success: true, data: notes });

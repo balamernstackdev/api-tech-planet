@@ -1,7 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { JournalService, JournalLineInput } from './journal.service';
 import { AppError } from '../../utils/AppError';
-import { prisma } from '../../config/database';
 
 export class AccountingPostingService {
 
@@ -9,7 +8,7 @@ export class AccountingPostingService {
   // For safety, we look them up dynamically or fail if missing.
   static async getAccountIdByCode(code: string, tx: Prisma.TransactionClient): Promise<string> {
     const acc = await tx.account.findUnique({ where: { code } });
-    if (!acc) throw new AppError(500, `Critical Accounting Error: Required Account Code ${code} is missing from the Chart of Accounts.`);
+    if (!acc) throw new AppError(`Critical Accounting Error: Required Account Code ${code} is missing from the Chart of Accounts.`, 500);
     return acc.id;
   }
 
@@ -20,7 +19,7 @@ export class AccountingPostingService {
    */
   static async postSale(orderId: string, tx: Prisma.TransactionClient) {
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
-    if (!order) throw new AppError(404, 'Order not found');
+    if (!order) throw new AppError('Order not found', 404);
 
     const arAccount = await this.getAccountIdByCode('1200', tx);
     const revenueAccount = await this.getAccountIdByCode('4100', tx);
@@ -39,7 +38,7 @@ export class AccountingPostingService {
     }
 
     const shippingAmt = order.shippingAmount;
-    const arAmount = order.totalAmount; // This is what the customer owes
+    const arAmount = order.grandTotal; // This is what the customer owes
 
     const lines: JournalLineInput[] = [];
 
@@ -47,7 +46,7 @@ export class AccountingPostingService {
     lines.push({ accountId: arAccount, debit: arAmount, credit: 0, description: `AR for Order ${order.orderNumber}` });
 
     // Debit Discounts if any
-    const orderLevelDiscounts = Number(order.couponDiscountAmount) + Number(order.loyaltyDiscountAmount);
+    const orderLevelDiscounts = Number(order.couponDiscount) + Number(order.loyaltyDiscountAmount);
     if (orderLevelDiscounts > 0) {
       lines.push({ accountId: discountAccount, debit: orderLevelDiscounts, credit: 0, description: 'Order Level Discounts' });
     }
@@ -113,16 +112,17 @@ export class AccountingPostingService {
    * Reverses Revenue and Tax, Debits Cash
    */
   static async postRefund(refundId: string, tx: Prisma.TransactionClient) {
-    const refund = await tx.refund.findUnique({ where: { id: refundId }, include: { order: true } });
-    if (!refund) return;
+    const refund = await tx.payment.findUnique({ where: { id: refundId }, include: { order: true } });
+    if (!refund || !refund.order) return;
 
     const cashAccount = await this.getAccountIdByCode('1100', tx);
     const revenueAccount = await this.getAccountIdByCode('4100', tx);
     const taxPayableAccount = await this.getAccountIdByCode('2200', tx);
 
     // Simplified proportional reversal logic
-    // For a real system we would calculate exact tax lines from returned items
-    const refundRatio = new Prisma.Decimal(refund.amount).dividedBy(refund.order.totalAmount);
+    const refundRatio = refund.order.grandTotal > 0
+      ? new Prisma.Decimal(refund.amount).dividedBy(refund.order.grandTotal)
+      : new Prisma.Decimal(0);
     const reversedTax = new Prisma.Decimal(refund.order.taxAmount).mul(refundRatio).toDecimalPlaces(2);
     const reversedRev = new Prisma.Decimal(refund.amount).minus(reversedTax);
 
@@ -157,8 +157,8 @@ export class AccountingPostingService {
     // Simplified PO total (would normally aggregate lines)
     const lines: JournalLineInput[] = [
       { accountId: inventoryAccount, debit: po.subtotal, credit: 0, description: 'Inventory Received' },
-      { accountId: inputTaxAccount, debit: po.taxTotal, credit: 0, description: 'Input GST' },
-      { accountId: apAccount, debit: 0, credit: po.totalAmount, description: `AP to Supplier ${po.supplier.name}` }
+      { accountId: inputTaxAccount, debit: po.taxAmount, credit: 0, description: 'Input GST' },
+      { accountId: apAccount, debit: 0, credit: po.grandTotal, description: `AP to Supplier ${po.supplier.name}` }
     ];
 
     await JournalService.postJournalEntry({

@@ -44,7 +44,7 @@ export class JournalService {
 
     // 2. Validate Lines exist
     if (!input.lines || input.lines.length < 2) {
-      throw new AppError(400, 'A journal entry must have at least two lines.');
+      throw new AppError('A journal entry must have at least two lines.', 400);
     }
 
     // 3. Validate Debit == Credit exactly using Decimal
@@ -57,7 +57,7 @@ export class JournalService {
     }
 
     if (!totalDebit.equals(totalCredit)) {
-      throw new AppError(400, `Journal entry unbalanced. Debits: ${totalDebit.toString()}, Credits: ${totalCredit.toString()}`);
+      throw new AppError(`Journal entry unbalanced. Debits: ${totalDebit.toString()}, Credits: ${totalCredit.toString()}`, 400);
     }
 
     // 4. Ensure we execute inside a transaction

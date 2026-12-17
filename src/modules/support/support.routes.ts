@@ -35,7 +35,7 @@ router.get('/customer/tickets/:id', requireAuth, async (req: any, res, next) => 
       where: { id: req.params.id, customerId: req.user.id },
       include: {
         category: true,
-        order: { select: { orderNumber: true, status: true, totalAmount: true }},
+        order: { select: { orderNumber: true, orderStatus: true, grandTotal: true }},
         messages: {
           where: { isInternal: false },
           orderBy: { createdAt: 'asc' },
@@ -65,7 +65,7 @@ router.post('/customer/tickets/:id/messages', requireAuth, async (req: any, res,
 const adminRouter = Router();
 adminRouter.use(requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN', 'STAFF'));
 
-adminRouter.get('/dashboard', async (req, res, next) => {
+adminRouter.get('/dashboard', async (_req, res, next) => {
   try {
     const total = await prisma.supportTicket.count();
     const open = await prisma.supportTicket.count({ where: { status: 'OPEN' } });
@@ -136,7 +136,7 @@ adminRouter.get('/tickets/:id', async (req, res, next) => {
 
 adminRouter.patch('/tickets/:id', async (req: any, res, next) => {
   try {
-    const { status, assignedAgentId, teamId, priority } = req.body;
+    const { status, assignedAgentId, teamId } = req.body;
     let ticket = await prisma.supportTicket.findUnique({ where: { id: req.params.id }});
     
     if (status && status !== ticket?.status) {

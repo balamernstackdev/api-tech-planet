@@ -11,36 +11,36 @@ export class OverviewAnalyticsService extends AnalyticsService {
     const orderAgg = await prisma.order.aggregate({
       where: {
         createdAt: dateFilter,
-        status: { notIn: ['CANCELLED', 'RETURNED'] }
+        orderStatus: { notIn: ['CANCELLED', 'RETURNED'] }
       },
       _count: { id: true },
       _sum: {
-        totalAmount: true,
+        grandTotal: true,
         subtotal: true,
         taxAmount: true,
       }
     });
 
     const totalOrders = orderAgg._count.id;
-    const grossRevenue = orderAgg._sum.totalAmount || new Prisma.Decimal(0);
-    const netRevenue = orderAgg._sum.subtotal || new Prisma.Decimal(0);
+    const grossRevenue = new Prisma.Decimal(orderAgg._sum.grandTotal ?? 0);
+    const netRevenue = new Prisma.Decimal(orderAgg._sum.subtotal ?? 0);
     const aov = totalOrders > 0 ? grossRevenue.dividedBy(totalOrders) : new Prisma.Decimal(0);
 
     // 2. Customers
     const totalCustomers = await prisma.user.count({
       where: {
-        role: 'CUSTOMER',
+        role: { name: 'CUSTOMER' },
         createdAt: dateFilter
       }
     });
 
     // 3. Refunds
-    const refundAgg = await prisma.refund.aggregate({
-      where: { createdAt: dateFilter },
-      _sum: { amount: true },
+    const refundAgg = await prisma.order.aggregate({
+      where: { createdAt: dateFilter, paymentStatus: 'REFUNDED' },
+      _sum: { grandTotal: true },
       _count: { id: true }
     });
-    const totalRefunds = refundAgg._sum.amount || new Prisma.Decimal(0);
+    const totalRefunds = new Prisma.Decimal(refundAgg._sum.grandTotal ?? 0);
 
     // 4. Financial (from Ledger)
     // Querying JournalLines for Net Profit approximation (Revenue - Expense)

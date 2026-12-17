@@ -18,17 +18,17 @@ export class InventoryAnalyticsService extends AnalyticsService {
     let outOfStock = 0;
 
     const tableData = inv.map(i => {
-      const val = new Prisma.Decimal(i.quantity).mul(i.product.price).mul(0.6); // Approximation using 60% of price as cost
+      const val = new Prisma.Decimal(i.availableQuantity).mul(i.product.sellingPrice).mul(0.6); // Approximation using 60% of price as cost
       totalValue = totalValue.plus(val);
-      unitsInStock += i.quantity;
-      if (i.quantity === 0) outOfStock++;
-      else if (i.quantity < 10) lowStock++;
+      unitsInStock += i.availableQuantity;
+      if (i.availableQuantity === 0) outOfStock++;
+      else if (i.availableQuantity < 10) lowStock++;
 
       return {
         sku: i.product.sku,
         product: i.product.name,
         warehouse: i.warehouse.name,
-        quantity: i.quantity,
+        quantity: i.availableQuantity,
         value: val
       };
     });

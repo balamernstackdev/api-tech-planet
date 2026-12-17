@@ -9,7 +9,7 @@ export class ProductAnalyticsService extends AnalyticsService {
       where: {
         order: {
           createdAt: this.getDateFilter(startDate, endDate),
-          status: { notIn: ['CANCELLED', 'RETURNED'] }
+          orderStatus: { notIn: ['CANCELLED', 'RETURNED'] }
         }
       },
       include: {
@@ -39,7 +39,7 @@ export class ProductAnalyticsService extends AnalyticsService {
       const current = productMap.get(pId);
       current.unitsSold += item.quantity;
       current.revenue = current.revenue.plus(item.lineTotal);
-      current.cost = current.cost.plus(new Prisma.Decimal(item.product.price).mul(0.6).mul(item.quantity)); // Dummy COGS at 60% of current price for illustration, normally fetch from accounting
+      current.cost = current.cost.plus(new Prisma.Decimal(item.product.sellingPrice).mul(0.6).mul(item.quantity)); // Dummy COGS at 60% of current price for illustration, normally fetch from accounting
     });
 
     return Array.from(productMap.values()).map(p => ({

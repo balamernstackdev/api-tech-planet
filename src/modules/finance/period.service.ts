@@ -21,7 +21,7 @@ export class FinancialPeriodService {
 
   static async createPeriod(data: { name: string; startDate: string; endDate: string }) {
     const existing = await prisma.financialPeriod.findUnique({ where: { name: data.name } });
-    if (existing) throw new AppError(400, 'Period name already exists');
+    if (existing) throw new AppError('Period name already exists', 400);
 
     return await prisma.financialPeriod.create({
       data: {
@@ -43,7 +43,7 @@ export class FinancialPeriodService {
   static async validateDateIsUnlocked(date: Date) {
     const period = await this.getActivePeriod(date);
     if (period && period.status === 'LOCKED') {
-      throw new AppError(400, `The financial period (${period.name}) for this date is LOCKED. You cannot post transactions in a locked period.`);
+      throw new AppError(`The financial period (${period.name}) for this date is LOCKED. You cannot post transactions in a locked period.`, 400);
     }
     // If no period exists, we allow it, or we could strict enforce that a period must exist.
     // For now, allow if no period is explicitly locked.

@@ -1,6 +1,3 @@
-import { prisma } from '../../config/database';
-import { Prisma } from '@prisma/client';
-
 export interface AnalyticsFilter {
   startDate: Date;
   endDate: Date;

@@ -122,7 +122,7 @@ export class AdminDashboardController {
     }
   };
 
-  public getDataHealth = async (req: Request, res: Response, next: NextFunction) => {
+  public getDataHealth = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       // Test DB Connection
       let dbConnected = true;
@@ -140,7 +140,7 @@ export class AdminDashboardController {
 
       // Simplistic issue counters
       const missingImages = await prisma.product.count({ where: { images: { none: {} } } });
-      const orphanProducts = await prisma.product.count({ where: { categoryId: null } });
+      const orphanProducts = await prisma.product.count({ where: { categoryId: '' } });
 
       res.json({
         success: true,
