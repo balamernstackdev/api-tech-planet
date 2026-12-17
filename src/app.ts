@@ -13,17 +13,19 @@ const app = express();
 
 // CORS — allow frontend origins
 const ALLOWED_ORIGINS = [
-  env.FRONTEND_URL,          // from .env  e.g. http://localhost:5173
-  'http://localhost:5173',   // Vite default
-  'http://localhost:3000',   // CRA / alternate
+  env.FRONTEND_URL?.replace(/\/+$/, ''), // from .env  e.g. http://localhost:5173
+  'https://tech-planet-six.vercel.app',
+  'http://localhost:5173',               // Vite default
+  'http://localhost:3000',               // CRA / alternate
   'http://127.0.0.1:5173',
 ].filter(Boolean) as string[];
 
-app.use(cors({
+const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
     // Allow requests with no origin (curl, Postman, server-to-server)
     if (!origin) return callback(null, true);
-    if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (ALLOWED_ORIGINS.includes(normalized)) return callback(null, true);
     callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,                  // allow cookies (refresh token)
@@ -31,10 +33,12 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   exposedHeaders: ['Content-Range', 'X-Total-Count'],
   optionsSuccessStatus: 200,          // some legacy browsers choke on 204
-}));
+};
 
-// Respond to all preflight OPTIONS requests immediately
-app.options('/{*splat}', cors());
+app.use(cors(corsOptions));
+
+// Respond to all preflight OPTIONS requests immediately with matching CORS options
+app.options('/{*splat}', cors(corsOptions));
 
 app.use('/api/v1/admin/banners/upload', express.json({ limit: '10mb' }));
 app.use(express.json({ limit: '1mb' }));
