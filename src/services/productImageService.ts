@@ -89,7 +89,7 @@ export class ProductImageService {
    */
   private async downloadAndSaveImage(url: string, productId: string): Promise<string> {
     // Determine the directory: public/uploads/products/{productId}
-    const uploadDir = path.join(__dirname, '../../public/uploads/products', productId);
+    const uploadDir = path.join(process.cwd(), 'public/uploads/products', productId);
     
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });

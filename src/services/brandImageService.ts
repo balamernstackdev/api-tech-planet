@@ -28,7 +28,7 @@ export class BrandImageService {
   }
 
   private async downloadAndSaveImage(url: string, brandId: string, type: string): Promise<string> {
-    const uploadDir = path.join(__dirname, '../../public/uploads/brands', brandId);
+    const uploadDir = path.join(process.cwd(), 'public/uploads/brands', brandId);
     
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });

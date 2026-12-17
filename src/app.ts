@@ -66,7 +66,7 @@ app.use('/api/v1', routes);
 app.use('/api/v1/admin/dashboard', adminRoutes);
 
 // Static file serving for uploads
-app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
+app.use('/uploads', express.static(path.join(process.cwd(), 'public/uploads')));
 
 // 404 Handler
 app.use('/{*splat}', (_req, _res, next) => {

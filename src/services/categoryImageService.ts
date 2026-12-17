@@ -28,7 +28,7 @@ export class CategoryImageService {
   }
 
   private async downloadAndSaveImage(url: string, categoryId: string): Promise<string> {
-    const uploadDir = path.join(__dirname, '../../public/uploads/categories', categoryId);
+    const uploadDir = path.join(process.cwd(), 'public/uploads/categories', categoryId);
     
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
